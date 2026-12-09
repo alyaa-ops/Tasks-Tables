@@ -271,8 +271,7 @@ $("#cards").addEventListener("dragover", (e) => {
     b = S.tables.findIndex((t) => t.id == c.dataset.id),
     m = S.tables.splice(a, 1)[0];
   S.tables.splice(b, 0, m);
-  const d = $(".card.drag"),
-    list = [...$("#cards").children];
+  const d = $(".card.drag");
   a < b ? c.after(d) : c.before(d);
 });
 $("#cards").addEventListener("dragend", () => {
@@ -464,20 +463,16 @@ function renderGrid() {
       else
         h += `<td class="d ${x.v}" data-r="${r}" data-c="${c}">${x.v == "ok" ? "✓" : x.v == "no" ? "✗" : ""}</td>`;
     }
-    h +=
-      r == 0
-        ? '<td class="st hd" style="background:var(--bg);color:var(--mut)">الإنجاز</td>'
-        : `<td class="st">${
-            stat(
-              t,
-              Array.from({ length: t.cols - 1 }, (_, i) => [r, i + 1]),
-            ).n
-              ? stat(
-                  t,
-                  Array.from({ length: t.cols - 1 }, (_, i) => [r, i + 1]),
-                ).p + "٪"
-              : "—"
-          }</td>`;
+    if (r == 0)
+      h +=
+        '<td class="st hd" style="background:var(--bg);color:var(--mut)">الإنجاز</td>';
+    else {
+      const s = stat(
+        t,
+        Array.from({ length: t.cols - 1 }, (_, i) => [r, i + 1]),
+      );
+      h += `<td class="st">${s.n ? s.p + "٪" : "—"}</td>`;
+    }
     h += "</tr>";
   }
   h += '<tr><td class="st">الإنجاز</td>';
@@ -513,13 +508,38 @@ $("#grid").addEventListener("keydown", (e) => {
     e.target.blur();
   }
 });
-/* تحديد وتبديل */
+
+/* ---------- تحديد وتبديل ----------
+   الماوس: سحب مباشر.
+   اللمس (الجوال): ضغطة طويلة ثم سحب، والسحب العادي يمرّر الجدول. */
+const LONG_PRESS_MS = 350;
 let down = null,
-  moved = false;
+  moved = false,
+  lpT = null,
+  lp = false;
 const cellAt = (e) => {
   const el = document.elementFromPoint(e.clientX, e.clientY);
   return el && el.closest("#grid td[data-r]");
 };
+const stopLP = () => {
+  clearTimeout(lpT);
+  lpT = null;
+};
+function beginDrag() {
+  moved = true;
+  document.body.classList.add("dragging");
+  getSelection().removeAllRanges();
+  document.activeElement.blur && document.activeElement.blur();
+}
+function startSel(td) {
+  lp = true;
+  beginDrag();
+  const r = +td.dataset.r,
+    c = +td.dataset.c;
+  sel = { r1: r, c1: c, r2: r, c2: c, last: td };
+  paint();
+  navigator.vibrate && navigator.vibrate(25);
+}
 $("#grid").addEventListener("pointerdown", (e) => {
   if (e.button) return;
   menu(0);
@@ -528,31 +548,54 @@ $("#grid").addEventListener("pointerdown", (e) => {
     clr();
     return;
   }
-  down = { r: +td.dataset.r, c: +td.dataset.c, td };
+  down = {
+    r: +td.dataset.r,
+    c: +td.dataset.c,
+    td,
+    x: e.clientX,
+    y: e.clientY,
+    touch: e.pointerType == "touch",
+  };
   moved = false;
+  lp = false;
+  if (down.touch)
+    lpT = setTimeout(() => {
+      if (down) startSel(td);
+    }, LONG_PRESS_MS);
 });
 document.addEventListener("pointermove", (e) => {
   if (!down) return;
+  if (down.touch && !lp) {
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) stopLP();
+    return;
+  }
   const td = cellAt(e);
   if (!td) return;
   const r = +td.dataset.r,
     c = +td.dataset.c;
-  if (r == down.r && c == down.c && !moved) return;
-  moved = true;
-  document.body.classList.add("dragging");
-  getSelection().removeAllRanges();
-  document.activeElement.blur && document.activeElement.blur();
+  if (!down.touch && r == down.r && c == down.c && !moved) return;
+  if (!moved) beginDrag();
   sel = { r1: down.r, c1: down.c, r2: r, c2: c, last: td };
   paint();
 });
-document.addEventListener("pointerup", () => {
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (lp) e.preventDefault();
+  },
+  { passive: false },
+);
+$("#grid").addEventListener("contextmenu", (e) => {
+  if (down && down.touch) e.preventDefault();
+});
+function endPointer(ok) {
   if (!down) return;
+  stopLP();
   document.body.classList.remove("dragging");
   if (moved && sel) menu(1);
-  else {
+  else if (ok) {
     clr();
-    const t = T(),
-      td = down.td;
+    const td = down.td;
     if (td.classList.contains("d")) {
       mut((t) => {
         const x = t.cells[+td.dataset.r][+td.dataset.c];
@@ -561,7 +604,11 @@ document.addEventListener("pointerup", () => {
     }
   }
   down = null;
-});
+  lp = false;
+}
+document.addEventListener("pointerup", () => endPointer(true));
+document.addEventListener("pointercancel", () => endPointer(false));
+
 const rect = () => ({
   r1: Math.min(sel.r1, sel.r2),
   r2: Math.max(sel.r1, sel.r2),
@@ -620,9 +667,7 @@ $("#menu").addEventListener("click", (e) => {
       f.cs = q.c2 - q.c1 + 1;
       for (let r = q.r1; r <= q.r2; r++)
         for (let c = q.c1; c <= q.c2; c++)
-          if (r || c) {
-            if (r != q.r1 || c != q.c1) t.cells[r][c].h = true;
-          }
+          if (r != q.r1 || c != q.c1) t.cells[r][c].h = true;
     }
   });
   clr();
@@ -792,3 +837,4 @@ $("#fi").onchange = (e) => {
 document.body.classList.toggle("dark", S.dark);
 $("#dk1").textContent = $("#dk2").textContent = S.dark ? "☀️" : "🌙";
 home();
+if (innerWidth < 760) $("#sd").classList.add("c");
