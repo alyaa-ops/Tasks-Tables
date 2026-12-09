@@ -156,3 +156,4 @@ td.sel{box-shadow:inset 0 0 0 3px var(--blue);filter:brightness(.92)}
  #menu{flex-wrap:wrap;max-width:calc(100vw - 16px)}
 }
 @media print{body{overflow:visible}}
+#grid { -webkit-touch-callout: none; }
