@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tasks-Tables</title>
+    <link rel="stylesheet" href="jadawel.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@400;700&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="icon/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link rel="icon" type="image/svg+xml" href="icon/favicon.svg" />
+    <link rel="shortcut icon" href="icon/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="icon/apple-touch-icon.png"
+    />
+    <link rel="manifest" href="icon/site.webmanifest" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body>
+    <!-- الصفحة الرئيسية -->
+    <section id="home" class="page on">
+      <div class="hh">
+        <h1>📊 جداولي وخططي</h1>
+        <button class="btn" id="vw">☰ أسطر</button>
+        <button class="btn" id="bkp">⬇ نسخة احتياطية</button>
+        <button class="btn" id="imp">⬆ استيراد</button>
+        <input type="file" id="fi" accept=".json" hidden />
+        <button class="btn" id="dk1">🌙</button>
+        <button class="btn p" id="nw">＋ جدول جديد</button>
+      </div>
+      <div class="grid" id="cards"></div>
+    </section>
+
+    <!-- صفحة الجدول -->
+    <section id="tbl" class="page">
+      <div class="tb">
+        <button class="btn" id="hm">→ الرئيسية</button>
+        <button class="btn" id="sbt">☰ التنسيق</button>
+        <div class="cap" id="cap" title="انقر للتبديل">
+          <span class="a">مكتمل</span><span class="b">قيد العمل</span>
+        </div>
+        <div class="sp"></div>
+        <button class="btn" id="dk2">🌙</button>
+        <div class="dts" id="dts"></div>
+      </div>
+      <div class="bd">
+        <div class="pn" id="pT">
+          <aside id="sd">
+            <h4>أبعاد الجدول</h4>
+            <label
+              >الصفوف <input type="number" id="nr" min="2" max="60"
+            /></label>
+            <label
+              >الأعمدة <input type="number" id="nc" min="2" max="30"
+            /></label>
+            <h4>التقويم</h4>
+            <label>تاريخ البداية <input type="date" id="cs" /></label>
+            <label
+              >عرض التاريخ
+              <select id="ct">
+                <option value="g">ميلادي</option>
+                <option value="h">هجري</option>
+              </select></label
+            >
+            <label
+              >الاستكمال
+              <select id="cst">
+                <option value="day">أيام متتالية</option>
+                <option value="work">أيام عمل (الأحد–الخميس)</option>
+                <option value="week">أسابيع</option>
+                <option value="month">أشهر</option>
+              </select></label
+            >
+            <label
+              >يُملأ في
+              <select id="cax">
+                <option value="col">العمود الأول</option>
+                <option value="row">الصف الأول</option>
+              </select></label
+            >
+            <button
+              class="btn p"
+              id="ca"
+              style="width: 100%; justify-content: center; margin-top: 8px"
+            >
+              تطبيق التقويم
+            </button>
+            <h4>التنسيق</h4>
+            <label>لون الرأس <input type="color" id="fh" /></label>
+            <label>لون ✓ <input type="color" id="fo" /></label>
+            <label>لون ✗ <input type="color" id="fn" /></label>
+            <label
+              >الخط
+              <select id="ff">
+                <option>Cairo</option>
+                <option>Tajawal</option>
+                <option>Amiri</option>
+              </select></label
+            >
+            <label
+              >حجم الخط <input type="number" id="fz" min="10" max="30"
+            /></label>
+            <label
+              >سماكة الحدود <input type="number" id="fb" min="0" max="5"
+            /></label>
+          </aside>
+          <div class="mn">
+            <div id="exp">
+              <div id="ttl" contenteditable="true" spellcheck="false"></div>
+              <div class="sub" id="sub"></div>
+              <div id="grid"></div>
+            </div>
+            <div class="bar">
+              <button class="btn" id="un">↶ تراجع</button
+              ><button class="btn" id="rd">↷ إعادة</button>
+              <button class="btn" id="ar">＋ صف</button
+              ><button class="btn" id="ac">＋ عمود</button>
+              <button class="btn" id="dr">－ صف</button
+              ><button class="btn" id="dc">－ عمود</button>
+            </div>
+            <div class="bar">
+              <button class="btn d" id="rs">🧹 تصفير</button>
+              <button class="btn" id="cp">⧉ نسخ الجدول</button>
+              <button class="btn" id="pdf">📄 تصدير PDF</button>
+              <button class="btn" id="img">🖼 تصدير صورة</button>
+            </div>
+          </div>
+          <button class="circ" id="go" title="مخطط الإنجاز">←</button>
+        </div>
+        <div class="pn" id="pC">
+          <div class="ch">
+            <div class="box">
+              <h3>نسبة الإنجاز</h3>
+              <svg class="don" viewBox="0 0 200 200" id="don"></svg>
+              <div class="lg" id="lg"></div>
+            </div>
+            <div class="box">
+              <h3>الإنجاز لكل صف</h3>
+              <div class="bars" id="bars"></div>
+            </div>
+          </div>
+          <button class="circ" id="bk" title="العودة للجدول">→</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="menu">
+      <button data-a="mg">⊞ دمج</button><button data-a="um">⊟ فك الدمج</button
+      ><button data-a="ok">✓ املأ</button><button data-a="no">✗ املأ</button
+      ><button data-a="cl">مسح</button>
+    </div>
+    <div id="ov">
+      <div>
+        <p id="ovt"></p>
+        <button class="btn p" id="ovy">نعم</button>
+        <button class="btn" id="ovn">إلغاء</button>
+      </div>
+    </div>
+    <div id="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="jadawel.js"></script>
+  </body>
+</html>
