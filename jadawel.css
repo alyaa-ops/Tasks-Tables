@@ -156,10 +156,12 @@ td.sel{box-shadow:inset 0 0 0 3px var(--blue);filter:brightness(.92)}
  #menu{flex-wrap:wrap;max-width:calc(100vw - 16px)}
 }
 @media print{body{overflow:visible}}
-#grid { -webkit-touch-callout: none; }
+#grid{-webkit-touch-callout:none}
+/* اسم المطوّر */
 .credit{position:fixed;left:16px;bottom:10px;font-size:13px;font-weight:600;color:#4b5563;pointer-events:none;z-index:4}
 body.dark .credit{color:#cbd5e1}
 .grid{padding-bottom:60px}
+/* مقابض نقل الصفوف والأعمدة */
 td.hd,td.fc{position:relative}
 .grip{position:absolute;display:grid;place-items:center;font-size:12px;line-height:1;opacity:.4;cursor:grab;user-select:none;touch-action:none;border-radius:6px;z-index:2;transition:opacity .2s,background .2s}
 .grip:hover{opacity:1;background:rgba(128,128,128,.28)}
