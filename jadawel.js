@@ -368,10 +368,12 @@ function fill() {
   $("#ff").value = t.fmt.font;
   $("#fz").value = t.fmt.size;
   $("#fb").value = t.fmt.bw;
+  $("#nc").max = 60;
+  $("#cu").style.display = t.cal.ap ? "" : "none";
 }
 const cl = (v, a, b) => Math.max(a, Math.min(b, +v || a));
 function dims() {
-  mut((t) => resize(t, cl($("#nr").value, 2, 60), cl($("#nc").value, 2, 30)));
+  mut((t) => resize(t, cl($("#nr").value, 2, 60), cl($("#nc").value, 2, 60)));
   fill();
 }
 $("#nr").onchange = $("#nc").onchange = dims;
@@ -380,7 +382,7 @@ $("#ar").onclick = () => {
   fill();
 };
 $("#ac").onclick = () => {
-  mut((t) => resize(t, t.rows, Math.min(30, t.cols + 1)));
+  mut((t) => resize(t, t.rows, Math.min(60, t.cols + 1)));
   fill();
 };
 $("#dr").onclick = () => {
@@ -395,12 +397,12 @@ $("#dc").onclick = () => {
   (i) =>
     ($("#" + i).onchange = () => {
       const t = T();
-      t.cal = {
+      Object.assign(t.cal, {
         start: $("#cs").value || today(),
         type: $("#ct").value,
         step: $("#cst").value,
         axis: $("#cax").value,
-      };
+      });
       save();
     }),
 );
@@ -415,6 +417,9 @@ $("#ca").onclick = () => {
       x.x = fd(d, c.type, dopt(c.step));
     });
   });
+  c.ap = c.axis;
+  save();
+  fill();
   toast("تم ملء التواريخ");
 };
 [
@@ -458,9 +463,15 @@ function renderGrid() {
       const sp =
         (x.rs > 1 ? ` rowspan="${x.rs}"` : "") +
         (x.cs > 1 ? ` colspan="${x.cs}"` : "");
-      if (isTx(t, r, c))
-        h += `<td class="${r == 0 ? "hd" : c == 0 ? "fc" : "mg"}" data-r="${r}" data-c="${c}"${sp}><div class="ed" contenteditable="true" spellcheck="false">${esc(x.x)}</div></td>`;
-      else
+      if (isTx(t, r, c)) {
+        const gp =
+          r == 0 && c > 0 && !(x.cs > 1)
+            ? `<span class="grip cg${lockedLine(t, "c") ? " lk" : ""}" data-g="c" data-i="${c}">⋯</span>`
+            : c == 0 && r > 0 && !(x.rs > 1)
+              ? `<span class="grip rg${lockedLine(t, "r") ? " lk" : ""}" data-g="r" data-i="${r}">⋮</span>`
+              : "";
+        h += `<td class="${r == 0 ? "hd" : c == 0 ? "fc" : "mg"}" data-r="${r}" data-c="${c}"${sp}><div class="ed" contenteditable="true" spellcheck="false">${esc(x.x)}</div>${gp}</td>`;
+      } else
         h += `<td class="d ${x.v}" data-r="${r}" data-c="${c}">${x.v == "ok" ? "✓" : x.v == "no" ? "✗" : ""}</td>`;
     }
     if (r == 0)
@@ -541,7 +552,7 @@ function startSel(td) {
   navigator.vibrate && navigator.vibrate(25);
 }
 $("#grid").addEventListener("pointerdown", (e) => {
-  if (e.button) return;
+  if (e.button || e.target.closest(".grip")) return;
   menu(0);
   const td = e.target.closest("td[data-r]");
   if (!td) {
@@ -673,6 +684,133 @@ $("#menu").addEventListener("click", (e) => {
   clr();
   menu(0);
 });
+/* ---------- تبديل الصفوف/الأعمدة + نقل الخطوط ---------- */
+function lockedLine(t, g) {
+  const a = t.cal.ap;
+  return !!a && ((g == "r" && a == "col") || (g == "c" && a == "row"));
+}
+function spanHit(t, a, b, k) {
+  const lo = Math.min(a, b),
+    hi = Math.max(a, b);
+  for (let r = 0; r < t.rows; r++)
+    for (let c = 0; c < t.cols; c++) {
+      const sp = t.cells[r][c][k];
+      if (sp > 1) {
+        const p = k == "rs" ? r : c;
+        if (p <= hi && p + sp - 1 >= lo) return true;
+      }
+    }
+  return false;
+}
+function lineCells(g, i) {
+  const gr = $("#grid");
+  if (g == "r") {
+    const tr = gr.querySelectorAll("tr")[i];
+    return tr ? [...tr.querySelectorAll("td")] : [];
+  }
+  const last = [...gr.querySelectorAll("tr:last-child td")][i];
+  return [...gr.querySelectorAll(`td[data-c="${i}"]`), ...(last ? [last] : [])];
+}
+let mv = null;
+$("#grid").addEventListener("pointerdown", (e) => {
+  const gp = e.target.closest(".grip");
+  if (!gp) return;
+  e.preventDefault();
+  menu(0);
+  clr();
+  const g = gp.dataset.g,
+    i = +gp.dataset.i;
+  if (lockedLine(T(), g)) {
+    toast(
+      g == "r"
+        ? "الصفوف مرتبطة بالتقويم، لا يمكن تحريكها"
+        : "الأعمدة مرتبطة بالتقويم، لا يمكن تحريكها",
+    );
+    return;
+  }
+  mv = { g, i, to: i };
+  document.body.classList.add("dragging", "grabbing");
+  lineCells(g, i).forEach((c) => c.classList.add("mvl"));
+});
+document.addEventListener("pointermove", (e) => {
+  if (!mv) return;
+  const gb = $("#grid").getBoundingClientRect(),
+    mb = $(".mn").getBoundingClientRect();
+  if (mv.g == "c") {
+    if (e.clientX < gb.left + 30) $("#grid").scrollLeft -= 12;
+    else if (e.clientX > gb.right - 30) $("#grid").scrollLeft += 12;
+  } else {
+    if (e.clientY < mb.top + 40) $(".mn").scrollTop -= 12;
+    else if (e.clientY > mb.bottom - 40) $(".mn").scrollTop += 12;
+  }
+  const el = document.elementFromPoint(e.clientX, e.clientY),
+    td = el && el.closest("#grid td");
+  if (!td) return;
+  let to;
+  if (mv.g == "r") to = td.parentNode.rowIndex;
+  else if (td.dataset.c !== undefined) to = +td.dataset.c;
+  else return;
+  const t = T();
+  to = Math.max(1, Math.min(mv.g == "r" ? t.rows - 1 : t.cols - 1, to));
+  if (to === mv.to) return;
+  lineCells(mv.g, mv.to).forEach((c) => c.classList.remove("mvt"));
+  mv.to = to;
+  if (to !== mv.i) lineCells(mv.g, to).forEach((c) => c.classList.add("mvt"));
+});
+function endMv(ok) {
+  if (!mv) return;
+  const m = mv;
+  mv = null;
+  document.body.classList.remove("dragging", "grabbing");
+  document
+    .querySelectorAll(".mvl,.mvt")
+    .forEach((c) => c.classList.remove("mvl", "mvt"));
+  if (!ok || m.to === m.i) return;
+  const t = T();
+  if (spanHit(t, m.i, m.to, m.g == "r" ? "rs" : "cs")) {
+    toast("فك دمج الخلايا أولاً ثم أعد المحاولة");
+    return;
+  }
+  mut((t) => {
+    if (m.g == "r") t.cells.splice(m.to, 0, t.cells.splice(m.i, 1)[0]);
+    else t.cells.forEach((r) => r.splice(m.to, 0, r.splice(m.i, 1)[0]));
+  });
+}
+document.addEventListener("pointerup", () => endMv(true));
+document.addEventListener("pointercancel", () => endMv(false));
+document.addEventListener("keydown", (e) => e.key == "Escape" && endMv(false));
+
+$("#tp").onclick = () => {
+  mut((t) => {
+    const R = t.rows,
+      C = t.cols;
+    t.cells = Array.from({ length: C }, (_, r) =>
+      Array.from({ length: R }, (_, c) => {
+        const o = t.cells[c][r],
+          x = { ...o };
+        if (o.rs || o.cs) {
+          x.rs = o.cs;
+          x.cs = o.rs;
+        }
+        return x;
+      }),
+    );
+    t.rows = C;
+    t.cols = R;
+    t.cal.axis = t.cal.axis == "col" ? "row" : "col";
+    if (t.cal.ap) t.cal.ap = t.cal.ap == "col" ? "row" : "col";
+  });
+  fill();
+  toast("تم تبديل الصفوف والأعمدة");
+};
+$("#cu").onclick = () => {
+  mut((t) => {
+    delete t.cal.ap;
+  });
+  fill();
+  toast("تم فك ربط التقويم");
+};
+
 /* أزرار سفلية */
 $("#un").onclick = undo;
 $("#rd").onclick = redo;
