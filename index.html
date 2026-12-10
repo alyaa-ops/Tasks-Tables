@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
@@ -38,6 +38,7 @@
         <button class="btn p" id="nw">＋ جدول جديد</button>
       </div>
       <div class="grid" id="cards"></div>
+      <div class="credit">سفيان الصبّاح</div>
     </section>
 
     <!-- صفحة الجدول -->
@@ -60,8 +61,15 @@
               >الصفوف <input type="number" id="nr" min="2" max="60"
             /></label>
             <label
-              >الأعمدة <input type="number" id="nc" min="2" max="30"
+              >الأعمدة <input type="number" id="nc" min="2" max="60"
             /></label>
+            <button
+              class="btn"
+              id="tp"
+              style="width: 100%; justify-content: center; margin-top: 8px"
+            >
+              ⇄ تبديل الصفوف والأعمدة
+            </button>
             <h4>التقويم</h4>
             <label>تاريخ البداية <input type="date" id="cs" /></label>
             <label
@@ -93,6 +101,18 @@
               style="width: 100%; justify-content: center; margin-top: 8px"
             >
               تطبيق التقويم
+            </button>
+            <button
+              class="btn"
+              id="cu"
+              style="
+                width: 100%;
+                justify-content: center;
+                margin-top: 6px;
+                display: none;
+              "
+            >
+              فك ربط التقويم
             </button>
             <h4>التنسيق</h4>
             <label>لون الرأس <input type="color" id="fh" /></label>
@@ -166,9 +186,6 @@
       </div>
     </div>
     <div id="toast"></div>
-<div class="credit">سفيان الصبّاح</div>
-<button class="btn" id="tp" style="width:100%;justify-content:center;margin-top:8px">⇄ تبديل الصفوف والأعمدة</button>
-<button class="btn" id="cu" style="width:100%;justify-content:center;margin-top:6px;display:none">فك ربط التقويم</button>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
