@@ -369,7 +369,7 @@ function fill() {
   $("#fz").value = t.fmt.size;
   $("#fb").value = t.fmt.bw;
   $("#nc").max = 60;
-  $("#cu").style.display = t.cal.ap ? "" : "none";
+  if ($("#cu")) $("#cu").style.display = t.cal.ap ? "" : "none";
 }
 const cl = (v, a, b) => Math.max(a, Math.min(b, +v || a));
 function dims() {
@@ -780,7 +780,7 @@ document.addEventListener("pointerup", () => endMv(true));
 document.addEventListener("pointercancel", () => endMv(false));
 document.addEventListener("keydown", (e) => e.key == "Escape" && endMv(false));
 
-$("#tp").onclick = () => {
+const doTp = () => {
   mut((t) => {
     const R = t.rows,
       C = t.cols;
@@ -803,13 +803,26 @@ $("#tp").onclick = () => {
   fill();
   toast("تم تبديل الصفوف والأعمدة");
 };
-$("#cu").onclick = () => {
+const doCu = () => {
   mut((t) => {
     delete t.cal.ap;
   });
   fill();
   toast("تم فك ربط التقويم");
 };
+/* ربط الزرين بالنقر المفوَّض: يعمل أينما كان الزر ومهما تكرر */
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#tp")) doTp();
+  else if (e.target.closest("#cu")) doCu();
+});
+/* ضمان أن زر التبديل داخل قائمة التنسيق، تحت عدد الأعمدة */
+(() => {
+  const all = document.querySelectorAll("#tp");
+  all.forEach((b, i) => i && b.remove());
+  const b = $("#tp"),
+    l = $("#nc") && $("#nc").closest("label");
+  if (b && l && !$("#sd").contains(b)) l.after(b);
+})();
 
 /* أزرار سفلية */
 $("#un").onclick = undo;
