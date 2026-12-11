@@ -369,7 +369,6 @@ function fill() {
   $("#fz").value = t.fmt.size;
   $("#fb").value = t.fmt.bw;
   $("#nc").max = 60;
-  if ($("#cu")) $("#cu").style.display = t.cal.ap ? "" : "none";
 }
 const cl = (v, a, b) => Math.max(a, Math.min(b, +v || a));
 function dims() {
@@ -803,12 +802,24 @@ const doTp = () => {
   fill();
   toast("تم تبديل الصفوف والأعمدة");
 };
-const doCu = () => {
+const doCu = async () => {
+  if (
+    !(await ask(
+      "سيتم مسح التواريخ المكتوبة بالتقويم، وتبقى إعداداته كما هي. متابعة؟",
+      "إلغاء التقويم",
+    ))
+  )
+    return;
   mut((t) => {
+    const ax = t.cal.ap || t.cal.axis,
+      n = ax == "col" ? t.rows : t.cols;
+    for (let i = 1; i < n; i++) {
+      const x = ax == "col" ? t.cells[i][0] : t.cells[0][i];
+      if (!x.h) x.x = "";
+    }
     delete t.cal.ap;
   });
-  fill();
-  toast("تم فك ربط التقويم");
+  toast("تم إلغاء التقويم");
 };
 /* ربط الزرين بالنقر المفوَّض: يعمل أينما كان الزر ومهما تكرر */
 document.addEventListener("click", (e) => {
