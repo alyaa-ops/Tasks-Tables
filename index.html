@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
@@ -56,6 +56,10 @@
       <div class="bd">
         <div class="pn" id="pT">
           <aside id="sd">
+            <div class="seg">
+              <button id="md1" class="on">☑ علامات ✓ ✗</button>
+              <button id="md2">✎ أرقام ونصوص</button>
+            </div>
             <h4>أبعاد الجدول</h4>
             <label
               >الصفوف <input type="number" id="nr" min="2" max="60"
@@ -63,11 +67,7 @@
             <label
               >الأعمدة <input type="number" id="nc" min="2" max="60"
             /></label>
-            <button
-              class="btn"
-              id="tp"
-              style="width: 100%; justify-content: center; margin-top: 8px"
-            >
+            <button class="btn blk" id="tp" style="margin-top: 8px">
               ⇄ تبديل الصفوف والأعمدة
             </button>
             <h4>التقويم</h4>
@@ -95,18 +95,10 @@
                 <option value="row">الصف الأول</option>
               </select></label
             >
-            <button
-              class="btn p"
-              id="ca"
-              style="width: 100%; justify-content: center; margin-top: 8px"
-            >
+            <button class="btn p blk" id="ca" style="margin-top: 8px">
               تطبيق التقويم
             </button>
-            <button
-              class="btn d"
-              id="cu"
-              style="width: 100%; justify-content: center; margin-top: 6px"
-            >
+            <button class="btn d blk" id="cu" style="margin-top: 6px">
               ✕ إلغاء التقويم
             </button>
             <h4>التنسيق</h4>
@@ -127,10 +119,28 @@
             <label
               >سماكة الحدود <input type="number" id="fb" min="0" max="5"
             /></label>
+            <h4>ألوان الأهداف</h4>
+            <label>أحمر غامق <input type="color" id="gc1" /></label>
+            <label>أحمر <input type="color" id="gc2" /></label>
+            <label>أحمر فاتح <input type="color" id="gc3" /></label>
+            <label>أخضر فاتح <input type="color" id="gc4" /></label>
+            <label>أخضر <input type="color" id="gc5" /></label>
+            <label>أخضر غامق <input type="color" id="gc6" /></label>
+            <h4>خيارات</h4>
+            <label class="ck"
+              >اكتمال تلقائي <input type="checkbox" id="au"
+            /></label>
           </aside>
           <div class="mn">
             <div id="exp">
-              <div id="ttl" contenteditable="true" spellcheck="false"></div>
+              <div class="ttlw">
+                <div id="ttl" contenteditable="true" spellcheck="false"></div>
+                <span
+                  id="strk"
+                  class="strk"
+                  title="عدد المرات المتتالية التي حققت فيها كل أهدافك"
+                ></span>
+              </div>
               <div class="sub" id="sub"></div>
               <div id="grid"></div>
             </div>
@@ -163,6 +173,10 @@
               <div class="bars" id="bars"></div>
             </div>
           </div>
+          <div class="bar">
+            <button class="btn" id="pre">🎯 الإنجاز بدقة</button>
+            <button class="btn p" id="anb0">🔍 عرض جزء من الإنجاز</button>
+          </div>
           <button class="circ" id="bk" title="العودة للجدول">→</button>
         </div>
       </div>
@@ -171,8 +185,13 @@
     <div id="menu">
       <button data-a="mg">⊞ دمج</button><button data-a="um">⊟ فك الدمج</button
       ><button data-a="ok">✓ املأ</button><button data-a="no">✗ املأ</button
-      ><button data-a="cl">مسح</button>
+      ><button data-a="fn">🔢 رقم</button><button data-a="cl">مسح</button
+      ><button data-a="wr">✎ كتابة</button
+      ><button data-a="mk">☑ علامات</button
+      ><button data-a="df">↺ افتراضي</button>
     </div>
+
+    <!-- تأكيد -->
     <div id="ov">
       <div>
         <p id="ovt"></p>
@@ -180,6 +199,108 @@
         <button class="btn" id="ovn">إلغاء</button>
       </div>
     </div>
+
+    <!-- نافذة الهدف -->
+    <div class="ovl" id="gm">
+      <div class="mbox">
+        <h3 id="gmt">هدف</h3>
+        <label class="fl"
+          >الهدف (رقم)
+          <input id="gmn" type="text" inputmode="decimal" autocomplete="off"
+        /></label>
+        <label class="fl"
+          >الوحدة (اختياري)
+          <input id="gmu" type="text" placeholder="صفحة، كوب، دقيقة..."
+        /></label>
+        <div class="fl">
+          <span>الغاية</span>
+          <div class="cap d" id="gmd" title="انقر للتبديل">
+            <span class="a">↑ صعود</span><span class="b">↓ هبوط</span>
+          </div>
+        </div>
+        <div class="mb">
+          <button class="btn p" id="gmok">حفظ</button>
+          <button class="btn d" id="gmdel">إلغاء الهدف</button>
+          <button class="btn" id="gmx">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- املأ برقم -->
+    <div class="ovl" id="nm">
+      <div class="mbox">
+        <h3>🔢 املأ الخلايا المحددة برقم</h3>
+        <input id="nmi" type="text" inputmode="decimal" autocomplete="off" />
+        <div class="mb">
+          <button class="btn p" id="nmok">تعبئة</button>
+          <button class="btn" id="nmx">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- اختيار مصدر الهدف -->
+    <div class="ovl" id="sm">
+      <div class="mbox">
+        <h3>أي هدف تعتمد لهذه الخلية؟</h3>
+        <div class="mb col">
+          <button class="btn p" data-s="r" id="smr"></button>
+          <button class="btn p" data-s="c" id="smc"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- قوالب جدول جديد -->
+    <div class="ovl" id="tpm">
+      <div class="mbox wide">
+        <h3>＋ جدول جديد</h3>
+        <div class="tgrid">
+          <button class="tcard" data-tpl="blank">
+            <b>📄 فارغ</b><small>ابدأ من الصفر</small>
+          </button>
+          <button class="tcard" data-tpl="habits">
+            <b>☑ عادات يومية</b><small>علامات ✓ ✗ مع تقويم أسبوع</small>
+          </button>
+          <button class="tcard" data-tpl="study">
+            <b>📚 خطة دراسة</b><small>صفحات ودقائق وتمارين</small>
+          </button>
+          <button class="tcard" data-tpl="fitness">
+            <b>🏃 متابعة رياضة</b><small>خطوات وماء وتمرين</small>
+          </button>
+        </div>
+        <div class="mb"><button class="btn" data-x="1">إلغاء</button></div>
+      </div>
+    </div>
+
+    <!-- لوحة عرض جزء من الإنجاز -->
+    <div class="anv" id="anv"></div>
+    <div id="an">
+      <div class="anh">
+        <button class="btn" id="anbk">→ رجوع</button>
+        <b id="ant">عرض جزء من الإنجاز</b>
+        <button class="btn" id="anx">✕</button>
+      </div>
+      <div class="anc">
+        <div class="map" id="map">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path pathLength="1" d="M50 24 C50 52 17 46 17 66" />
+            <path pathLength="1" d="M50 24 L50 66" />
+            <path pathLength="1" d="M50 24 C50 52 83 46 83 66" />
+          </svg>
+          <div class="root">📈 الإنجاز</div>
+          <button class="mn2" data-k="day" style="left: 83%; top: 80%">
+            📅 اليوم
+          </button>
+          <button class="mn2" data-k="task" style="left: 50%; top: 80%">
+            🎯 المهمة
+          </button>
+          <button class="mn2" data-k="all" style="left: 17%; top: 80%">
+            📊 الجدول كاملاً
+          </button>
+        </div>
+        <div id="anb2"></div>
+      </div>
+    </div>
+
     <div id="toast"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
